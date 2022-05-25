@@ -26,9 +26,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gravitational/teleport/lib/sshutils"
 	"github.com/gravitational/trace"
 	"golang.org/x/crypto/ssh"
+
+	tracessh "github.com/gravitational/teleport/api/observability/tracing/ssh"
+	"github.com/gravitational/teleport/lib/sshutils"
 
 	"gopkg.in/check.v1"
 )
@@ -186,8 +188,10 @@ func (s *ClientTestSuite) TestProxyConnection(c *check.C) {
 
 func (s *ClientTestSuite) TestListenAndForwardCancel(c *check.C) {
 	client := &NodeClient{
-		Client: &ssh.Client{
-			Conn: &fakeSSHConn{},
+		Client: &tracessh.Client{
+			Client: &ssh.Client{
+				Conn: &fakeSSHConn{},
+			},
 		},
 	}
 

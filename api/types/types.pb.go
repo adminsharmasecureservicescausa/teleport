@@ -10019,6 +10019,99 @@ func (m *Participant) XXX_DiscardUnknown() {
 
 var xxx_messageInfo_Participant proto.InternalMessageInfo
 
+// InstallerV1 represents an installer script resource. Used to
+// provide a script to install teleport on discovered nodes.
+type InstallerV1 struct {
+	// Kind is the resource kind.
+	Kind string `protobuf:"bytes,1,opt,name=Kind,proto3" json:"kind"`
+	// SubKind is an optional resource subkind. Currently unused for this resource.
+	SubKind string `protobuf:"bytes,2,opt,name=SubKind,proto3" json:"sub_kind,omitempty"`
+	// Version is the resource version.
+	Version string `protobuf:"bytes,3,opt,name=Version,proto3" json:"version"`
+	// Metadata is the resource metadata.
+	Metadata Metadata `protobuf:"bytes,4,opt,name=Metadata,proto3" json:"metadata"`
+	// Spec is the resource spec.
+	Spec                 InstallerSpecV1 `protobuf:"bytes,5,opt,name=Spec,proto3" json:"spec"`
+	XXX_NoUnkeyedLiteral struct{}        `json:"-"`
+	XXX_unrecognized     []byte          `json:"-"`
+	XXX_sizecache        int32           `json:"-"`
+}
+
+func (m *InstallerV1) Reset()         { *m = InstallerV1{} }
+func (m *InstallerV1) String() string { return proto.CompactTextString(m) }
+func (*InstallerV1) ProtoMessage()    {}
+func (*InstallerV1) Descriptor() ([]byte, []int) {
+	return fileDescriptor_d938547f84707355, []int{188}
+}
+func (m *InstallerV1) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *InstallerV1) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_InstallerV1.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *InstallerV1) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_InstallerV1.Merge(m, src)
+}
+func (m *InstallerV1) XXX_Size() int {
+	return m.Size()
+}
+func (m *InstallerV1) XXX_DiscardUnknown() {
+	xxx_messageInfo_InstallerV1.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_InstallerV1 proto.InternalMessageInfo
+
+// InstallerSpecV1 is the specification for an Installer
+type InstallerSpecV1 struct {
+	// Script represents the contents of a installer shell script
+	Script               string   `protobuf:"bytes,1,opt,name=Script,proto3" json:"script"`
+	XXX_NoUnkeyedLiteral struct{} `json:"-"`
+	XXX_unrecognized     []byte   `json:"-"`
+	XXX_sizecache        int32    `json:"-"`
+}
+
+func (m *InstallerSpecV1) Reset()         { *m = InstallerSpecV1{} }
+func (m *InstallerSpecV1) String() string { return proto.CompactTextString(m) }
+func (*InstallerSpecV1) ProtoMessage()    {}
+func (*InstallerSpecV1) Descriptor() ([]byte, []int) {
+	return fileDescriptor_d938547f84707355, []int{189}
+}
+func (m *InstallerSpecV1) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *InstallerSpecV1) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_InstallerSpecV1.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *InstallerSpecV1) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_InstallerSpecV1.Merge(m, src)
+}
+func (m *InstallerSpecV1) XXX_Size() int {
+	return m.Size()
+}
+func (m *InstallerSpecV1) XXX_DiscardUnknown() {
+	xxx_messageInfo_InstallerSpecV1.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_InstallerSpecV1 proto.InternalMessageInfo
+
 // SortBy defines a sort criteria.
 type SortBy struct {
 	// IsDesc is a sort direction flag where if true the direction is descending, else ascending.
@@ -10034,7 +10127,7 @@ func (m *SortBy) Reset()         { *m = SortBy{} }
 func (m *SortBy) String() string { return proto.CompactTextString(m) }
 func (*SortBy) ProtoMessage()    {}
 func (*SortBy) Descriptor() ([]byte, []int) {
-	return fileDescriptor_d938547f84707355, []int{188}
+	return fileDescriptor_d938547f84707355, []int{190}
 }
 func (m *SortBy) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -10081,7 +10174,7 @@ func (m *ConnectionDiagnosticV1) Reset()         { *m = ConnectionDiagnosticV1{}
 func (m *ConnectionDiagnosticV1) String() string { return proto.CompactTextString(m) }
 func (*ConnectionDiagnosticV1) ProtoMessage()    {}
 func (*ConnectionDiagnosticV1) Descriptor() ([]byte, []int) {
-	return fileDescriptor_d938547f84707355, []int{189}
+	return fileDescriptor_d938547f84707355, []int{191}
 }
 func (m *ConnectionDiagnosticV1) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -10122,7 +10215,7 @@ func (m *ConnectionDiagnosticSpecV1) Reset()         { *m = ConnectionDiagnostic
 func (m *ConnectionDiagnosticSpecV1) String() string { return proto.CompactTextString(m) }
 func (*ConnectionDiagnosticSpecV1) ProtoMessage()    {}
 func (*ConnectionDiagnosticSpecV1) Descriptor() ([]byte, []int) {
-	return fileDescriptor_d938547f84707355, []int{190}
+	return fileDescriptor_d938547f84707355, []int{192}
 }
 func (m *ConnectionDiagnosticSpecV1) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -10367,6 +10460,8 @@ func init() {
 	proto.RegisterType((*SessionTrackerSpecV1)(nil), "types.SessionTrackerSpecV1")
 	proto.RegisterType((*SessionTrackerPolicySet)(nil), "types.SessionTrackerPolicySet")
 	proto.RegisterType((*Participant)(nil), "types.Participant")
+	proto.RegisterType((*InstallerV1)(nil), "types.InstallerV1")
+	proto.RegisterType((*InstallerSpecV1)(nil), "types.InstallerSpecV1")
 	proto.RegisterType((*SortBy)(nil), "types.SortBy")
 	proto.RegisterType((*ConnectionDiagnosticV1)(nil), "types.ConnectionDiagnosticV1")
 	proto.RegisterType((*ConnectionDiagnosticSpecV1)(nil), "types.ConnectionDiagnosticSpecV1")
@@ -10375,7 +10470,7 @@ func init() {
 func init() { proto.RegisterFile("types.proto", fileDescriptor_d938547f84707355) }
 
 var fileDescriptor_d938547f84707355 = []byte{
-	// 14201 bytes of a gzipped FileDescriptorProto
+	// 14241 bytes of a gzipped FileDescriptorProto
 	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xec, 0x7d, 0x6d, 0x6c, 0x1c, 0x49,
 	0x76, 0x98, 0x7a, 0x66, 0x48, 0x0e, 0x1f, 0x87, 0xe4, 0xb0, 0x48, 0x49, 0x94, 0x56, 0xbb, 0xd4,
 	0xf6, 0xee, 0x6a, 0xb5, 0xda, 0x5d, 0xe9, 0x44, 0xdd, 0xea, 0xbc, 0xb7, 0x5f, 0x37, 0x43, 0x52,
@@ -11233,37 +11328,40 @@ var fileDescriptor_d938547f84707355 = []byte{
 	0x21, 0xc7, 0xd5, 0x39, 0x4a, 0x66, 0xee, 0x78, 0x17, 0x08, 0xbe, 0x25, 0x98, 0x4f, 0xf0, 0x9a,
 	0x29, 0x7f, 0x05, 0xbe, 0x1d, 0xf8, 0x45, 0x80, 0x15, 0x27, 0x8c, 0x2a, 0xf5, 0xc8, 0xbb, 0x4f,
 	0x07, 0xd0, 0xdc, 0x49, 0xfe, 0x72, 0x07, 0xdf, 0x80, 0x65, 0x64, 0x5d, 0xf9, 0xcb, 0x63, 0x86,
-	0xe6, 0x2a, 0x0c, 0xd7, 0xfc, 0x20, 0xaa, 0x1e, 0xf0, 0xe5, 0x78, 0x91, 0x86, 0x75, 0xd5, 0x93,
-	0xe9, 0xa1, 0x4f, 0xa3, 0x6e, 0x89, 0x22, 0x66, 0x13, 0xdf, 0xf2, 0x68, 0xc3, 0x55, 0x23, 0x4c,
-	0x76, 0x18, 0xc0, 0xe2, 0x70, 0x66, 0xb2, 0x9c, 0x49, 0x12, 0x1c, 0x25, 0xa1, 0x2c, 0x8f, 0xba,
-	0x6a, 0x2f, 0x68, 0x86, 0xd4, 0xb3, 0x7a, 0x82, 0x71, 0xad, 0xa6, 0x3e, 0x6b, 0xf7, 0x07, 0x70,
-	0xbe, 0x37, 0x85, 0x1a, 0x1c, 0x63, 0xf4, 0x09, 0x8e, 0x79, 0x21, 0xed, 0x78, 0x43, 0x34, 0xe1,
-	0x78, 0x8b, 0xdd, 0x6d, 0x57, 0xde, 0x81, 0x49, 0x39, 0xc3, 0x37, 0x56, 0x6a, 0xf8, 0x29, 0x27,
-	0x61, 0xec, 0xde, 0x92, 0xb5, 0x7c, 0xeb, 0x73, 0xf6, 0xad, 0xcd, 0x95, 0x95, 0xf2, 0x29, 0x32,
-	0x0e, 0xa3, 0x02, 0xb0, 0x50, 0x29, 0x1b, 0xa4, 0x04, 0xc5, 0xe5, 0xd5, 0xda, 0xd2, 0xc2, 0xa6,
-	0xb5, 0x54, 0xce, 0x5d, 0x79, 0x01, 0x26, 0x92, 0xa0, 0x6b, 0x3c, 0xe1, 0x1a, 0x81, 0xbc, 0x55,
-	0xd9, 0x2a, 0x9f, 0x22, 0x00, 0xc3, 0xeb, 0x77, 0x16, 0x6a, 0xd7, 0xaf, 0x97, 0x8d, 0x2b, 0x9f,
-	0x80, 0x29, 0xdc, 0xb5, 0xae, 0xb0, 0x0d, 0x54, 0x8b, 0x06, 0x58, 0x53, 0x09, 0x8a, 0x35, 0xda,
-	0x76, 0x02, 0x27, 0xa2, 0xbc, 0x9a, 0xbb, 0x9d, 0x46, 0xe4, 0xb5, 0x1b, 0xf4, 0x61, 0xd9, 0xb8,
-	0xf2, 0x3a, 0x4c, 0x5a, 0x7e, 0x27, 0xf2, 0x5a, 0xbb, 0xf2, 0x19, 0x60, 0x72, 0x1a, 0xa6, 0x36,
-	0x57, 0x2b, 0x77, 0xab, 0xcb, 0xef, 0x6e, 0xae, 0x6d, 0xd6, 0xec, 0xbb, 0x95, 0x8d, 0x85, 0xdb,
-	0xe5, 0x53, 0xac, 0xc1, 0x77, 0xd7, 0x6a, 0x1b, 0xb6, 0xb5, 0xb4, 0xb0, 0xb4, 0xba, 0x51, 0x36,
-	0xae, 0xfc, 0x8c, 0x01, 0x13, 0x4c, 0x7a, 0x71, 0xff, 0xb3, 0x89, 0x6e, 0xc5, 0x8b, 0x70, 0x61,
-	0xb3, 0xb6, 0x64, 0xd9, 0x1b, 0x6b, 0x77, 0x96, 0x56, 0xed, 0xcd, 0x5a, 0xe5, 0xdd, 0x25, 0x7b,
-	0x73, 0xb5, 0xb6, 0xbe, 0xb4, 0xb0, 0x7c, 0x6b, 0x79, 0x69, 0xb1, 0x7c, 0x8a, 0xcc, 0xc1, 0x53,
-	0x0a, 0x86, 0xb5, 0xb4, 0xb0, 0x76, 0x6f, 0xc9, 0xb2, 0xd7, 0x2b, 0xb5, 0xda, 0xd6, 0x9a, 0xb5,
-	0x58, 0x36, 0xc8, 0x79, 0x38, 0x93, 0x81, 0x70, 0xf7, 0x56, 0xa5, 0x9c, 0xeb, 0x2a, 0x5b, 0x5d,
-	0xda, 0xaa, 0xac, 0xd8, 0xd5, 0xb5, 0x8d, 0x72, 0xfe, 0xca, 0x3b, 0xcc, 0x02, 0x15, 0xef, 0x19,
-	0x33, 0x0b, 0xa7, 0x08, 0x85, 0xd5, 0xb5, 0xd5, 0xa5, 0xf2, 0x29, 0x32, 0x06, 0x23, 0xeb, 0x4b,
-	0xab, 0x8b, 0xcb, 0xab, 0xef, 0xf2, 0x61, 0xad, 0xac, 0xaf, 0x5b, 0x6b, 0xf7, 0x96, 0x16, 0xcb,
-	0x39, 0x36, 0x76, 0x8b, 0x4b, 0xab, 0xac, 0x65, 0xf9, 0x2b, 0x26, 0x7f, 0x66, 0x5b, 0x7b, 0xbc,
-	0x93, 0x8d, 0xd6, 0xd2, 0x67, 0x37, 0x96, 0x56, 0x6b, 0xcb, 0x6b, 0xab, 0xe5, 0x53, 0x57, 0x2e,
-	0xa4, 0x70, 0xe4, 0x97, 0xa8, 0xd5, 0x6e, 0x97, 0x4f, 0x5d, 0xf9, 0x02, 0x94, 0x54, 0x03, 0x8c,
-	0x9c, 0x85, 0x69, 0xf5, 0xf7, 0x3a, 0x6d, 0xb9, 0x5e, 0x6b, 0xb7, 0x7c, 0x2a, 0x5d, 0x60, 0x75,
-	0x5a, 0x2d, 0x56, 0x80, 0x9d, 0x57, 0x0b, 0x36, 0x68, 0xd0, 0xf4, 0x5a, 0xcc, 0xb6, 0x2a, 0xe7,
-	0xaa, 0xe5, 0xef, 0xfe, 0xf1, 0x33, 0xa7, 0xbe, 0xfb, 0xfd, 0x67, 0x8c, 0x3f, 0xfa, 0xfe, 0x33,
-	0xc6, 0x7f, 0xff, 0xfe, 0x33, 0xc6, 0xf6, 0x30, 0xce, 0xf8, 0x1b, 0xff, 0x37, 0x00, 0x00, 0xff,
-	0xff, 0xb6, 0x17, 0xa7, 0x9b, 0xac, 0xe1, 0x00, 0x00,
+	0xe6, 0x5f, 0x1a, 0x30, 0xb6, 0xdc, 0x0a, 0x23, 0xa7, 0xd1, 0xc0, 0xa5, 0xf5, 0xe3, 0x94, 0xa9,
+	0x2e, 0xee, 0x57, 0x9f, 0xe5, 0xfc, 0x35, 0x98, 0x4c, 0xa1, 0xb1, 0x2d, 0x47, 0x0d, 0xaf, 0xa3,
+	0xa8, 0x5b, 0x0e, 0x7e, 0x41, 0xc5, 0x12, 0x25, 0xe6, 0x2a, 0x0c, 0xd7, 0xfc, 0x20, 0xaa, 0x1e,
+	0x70, 0x2b, 0x66, 0x91, 0x86, 0x75, 0xd5, 0x01, 0xec, 0xa1, 0x2b, 0xa8, 0x6e, 0x89, 0x22, 0xb6,
+	0x95, 0xb8, 0xe5, 0xd1, 0x86, 0xab, 0x06, 0xe6, 0xec, 0x30, 0x80, 0xc5, 0xe1, 0xcc, 0xd2, 0x3b,
+	0x93, 0xe4, 0x85, 0x4a, 0x22, 0x80, 0x1e, 0xd5, 0xd8, 0x59, 0xd0, 0x06, 0xe6, 0x59, 0x3d, 0x2f,
+	0xbb, 0x56, 0x53, 0x9f, 0x31, 0xfa, 0x00, 0xce, 0xf7, 0xa6, 0x50, 0x63, 0x8a, 0x8c, 0x3e, 0x31,
+	0x45, 0x2f, 0xa4, 0xfd, 0x95, 0x88, 0x26, 0xfc, 0x95, 0xb1, 0x97, 0xf2, 0xca, 0x3b, 0x30, 0x29,
+	0x15, 0xe3, 0xc6, 0x4a, 0x0d, 0x67, 0xc0, 0x24, 0x8c, 0xdd, 0x5b, 0xb2, 0x96, 0x6f, 0x7d, 0xce,
+	0xbe, 0xb5, 0xb9, 0xb2, 0x52, 0x3e, 0x45, 0xc6, 0x61, 0x54, 0x00, 0x16, 0x2a, 0x65, 0x83, 0x94,
+	0xa0, 0xb8, 0xbc, 0x5a, 0x5b, 0x5a, 0xd8, 0xb4, 0x96, 0xca, 0xb9, 0x2b, 0x2f, 0xc0, 0x44, 0x12,
+	0xab, 0x8e, 0x07, 0x83, 0x23, 0x90, 0xb7, 0x2a, 0x5b, 0xe5, 0x53, 0x04, 0x60, 0x78, 0xfd, 0xce,
+	0x42, 0xed, 0xfa, 0xf5, 0xb2, 0x71, 0xe5, 0x13, 0x30, 0x85, 0x9b, 0xfd, 0x15, 0xb6, 0xef, 0x6c,
+	0xd1, 0x00, 0x6b, 0x2a, 0x41, 0xb1, 0x46, 0xdb, 0x4e, 0xe0, 0x44, 0x94, 0x57, 0x73, 0xb7, 0xd3,
+	0x88, 0xbc, 0x76, 0x83, 0x3e, 0x2c, 0x1b, 0x57, 0x5e, 0x87, 0x49, 0xcb, 0xef, 0x44, 0x5e, 0x6b,
+	0x57, 0xbe, 0x9e, 0x4c, 0x4e, 0xc3, 0xd4, 0xe6, 0x6a, 0xe5, 0x6e, 0x75, 0xf9, 0xdd, 0xcd, 0xb5,
+	0xcd, 0x9a, 0x7d, 0xb7, 0xb2, 0xb1, 0x70, 0xbb, 0x7c, 0x8a, 0x35, 0xf8, 0xee, 0x5a, 0x6d, 0xc3,
+	0xb6, 0x96, 0x16, 0x96, 0x56, 0x37, 0xca, 0xc6, 0x95, 0x9f, 0x31, 0x60, 0x82, 0x4d, 0x7a, 0xdc,
+	0x36, 0x6e, 0xa2, 0x37, 0xf6, 0x22, 0x5c, 0xd8, 0xac, 0x2d, 0x59, 0xf6, 0xc6, 0xda, 0x9d, 0xa5,
+	0x55, 0x7b, 0xb3, 0x56, 0x79, 0x77, 0xc9, 0xde, 0x5c, 0xad, 0xad, 0x2f, 0x2d, 0x2c, 0xdf, 0x5a,
+	0x5e, 0x5a, 0x2c, 0x9f, 0x22, 0x73, 0xf0, 0x94, 0x82, 0x61, 0x2d, 0x2d, 0xac, 0xdd, 0x5b, 0xb2,
+	0xec, 0xf5, 0x4a, 0xad, 0xb6, 0xb5, 0x66, 0x2d, 0x96, 0x0d, 0x72, 0x1e, 0xce, 0x64, 0x20, 0xdc,
+	0xbd, 0x55, 0x29, 0xe7, 0xba, 0xca, 0x56, 0x97, 0xb6, 0x2a, 0x2b, 0x76, 0x75, 0x6d, 0xa3, 0x9c,
+	0xbf, 0xf2, 0x0e, 0x33, 0xdc, 0xc5, 0x33, 0xd0, 0xcc, 0x30, 0x2c, 0x42, 0x61, 0x75, 0x6d, 0x75,
+	0xa9, 0x7c, 0x8a, 0x8c, 0xc1, 0xc8, 0xfa, 0xd2, 0xea, 0xe2, 0xf2, 0xea, 0xbb, 0x7c, 0x58, 0x2b,
+	0xeb, 0xeb, 0xd6, 0xda, 0xbd, 0xa5, 0xc5, 0x72, 0x8e, 0x8d, 0xdd, 0xe2, 0xd2, 0x2a, 0x6b, 0x59,
+	0xfe, 0x8a, 0xc9, 0x5f, 0x27, 0xd7, 0xde, 0x3c, 0x65, 0xa3, 0xb5, 0xf4, 0xd9, 0x8d, 0xa5, 0xd5,
+	0xda, 0xf2, 0xda, 0x6a, 0xf9, 0xd4, 0x95, 0x0b, 0x29, 0x1c, 0xf9, 0x25, 0x6a, 0xb5, 0xdb, 0xe5,
+	0x53, 0x57, 0xbe, 0x00, 0x25, 0xd5, 0x6e, 0x25, 0x67, 0x61, 0x5a, 0xfd, 0xbd, 0x4e, 0x5b, 0xae,
+	0xd7, 0xda, 0x2d, 0x9f, 0x4a, 0x17, 0x58, 0x9d, 0x56, 0x8b, 0x15, 0x60, 0xe7, 0xd5, 0x82, 0x0d,
+	0x1a, 0x34, 0xbd, 0x16, 0x33, 0x49, 0xcb, 0xb9, 0x6a, 0xf9, 0xbb, 0x7f, 0xfc, 0xcc, 0xa9, 0xef,
+	0x7e, 0xff, 0x19, 0xe3, 0x8f, 0xbe, 0xff, 0x8c, 0xf1, 0xdf, 0xbf, 0xff, 0x8c, 0xb1, 0x3d, 0x8c,
+	0x8a, 0xf2, 0xc6, 0xff, 0x0d, 0x00, 0x00, 0xff, 0xff, 0xe3, 0xc0, 0xd7, 0x6d, 0xe3, 0xe2, 0x00,
+	0x00,
 }
 
 func (m *KeepAlive) Marshal() (dAtA []byte, err error) {
@@ -23837,6 +23935,108 @@ func (m *Participant) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	return len(dAtA) - i, nil
 }
 
+func (m *InstallerV1) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *InstallerV1) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *InstallerV1) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.XXX_unrecognized != nil {
+		i -= len(m.XXX_unrecognized)
+		copy(dAtA[i:], m.XXX_unrecognized)
+	}
+	{
+		size, err := m.Spec.MarshalToSizedBuffer(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = encodeVarintTypes(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0x2a
+	{
+		size, err := m.Metadata.MarshalToSizedBuffer(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = encodeVarintTypes(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0x22
+	if len(m.Version) > 0 {
+		i -= len(m.Version)
+		copy(dAtA[i:], m.Version)
+		i = encodeVarintTypes(dAtA, i, uint64(len(m.Version)))
+		i--
+		dAtA[i] = 0x1a
+	}
+	if len(m.SubKind) > 0 {
+		i -= len(m.SubKind)
+		copy(dAtA[i:], m.SubKind)
+		i = encodeVarintTypes(dAtA, i, uint64(len(m.SubKind)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Kind) > 0 {
+		i -= len(m.Kind)
+		copy(dAtA[i:], m.Kind)
+		i = encodeVarintTypes(dAtA, i, uint64(len(m.Kind)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *InstallerSpecV1) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *InstallerSpecV1) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *InstallerSpecV1) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.XXX_unrecognized != nil {
+		i -= len(m.XXX_unrecognized)
+		copy(dAtA[i:], m.XXX_unrecognized)
+	}
+	if len(m.Script) > 0 {
+		i -= len(m.Script)
+		copy(dAtA[i:], m.Script)
+		i = encodeVarintTypes(dAtA, i, uint64(len(m.Script)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
 func (m *SortBy) Marshal() (dAtA []byte, err error) {
 	size := m.Size()
 	dAtA = make([]byte, size)
@@ -29615,6 +29815,50 @@ func (m *Participant) Size() (n int) {
 	}
 	l = github_com_gogo_protobuf_types.SizeOfStdTime(m.LastActive)
 	n += 1 + l + sovTypes(uint64(l))
+	if m.XXX_unrecognized != nil {
+		n += len(m.XXX_unrecognized)
+	}
+	return n
+}
+
+func (m *InstallerV1) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Kind)
+	if l > 0 {
+		n += 1 + l + sovTypes(uint64(l))
+	}
+	l = len(m.SubKind)
+	if l > 0 {
+		n += 1 + l + sovTypes(uint64(l))
+	}
+	l = len(m.Version)
+	if l > 0 {
+		n += 1 + l + sovTypes(uint64(l))
+	}
+	l = m.Metadata.Size()
+	n += 1 + l + sovTypes(uint64(l))
+	l = m.Spec.Size()
+	n += 1 + l + sovTypes(uint64(l))
+	if m.XXX_unrecognized != nil {
+		n += len(m.XXX_unrecognized)
+	}
+	return n
+}
+
+func (m *InstallerSpecV1) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Script)
+	if l > 0 {
+		n += 1 + l + sovTypes(uint64(l))
+	}
 	if m.XXX_unrecognized != nil {
 		n += len(m.XXX_unrecognized)
 	}
@@ -67510,6 +67754,302 @@ func (m *Participant) Unmarshal(dAtA []byte) error {
 			if err := github_com_gogo_protobuf_types.StdTimeUnmarshal(&m.LastActive, dAtA[iNdEx:postIndex]); err != nil {
 				return err
 			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTypes(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTypes
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.XXX_unrecognized = append(m.XXX_unrecognized, dAtA[iNdEx:iNdEx+skippy]...)
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *InstallerV1) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTypes
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: InstallerV1: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: InstallerV1: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Kind", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTypes
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTypes
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTypes
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Kind = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field SubKind", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTypes
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTypes
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTypes
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.SubKind = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Version", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTypes
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTypes
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTypes
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Version = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 4:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Metadata", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTypes
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthTypes
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthTypes
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if err := m.Metadata.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 5:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Spec", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTypes
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthTypes
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthTypes
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if err := m.Spec.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTypes(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTypes
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.XXX_unrecognized = append(m.XXX_unrecognized, dAtA[iNdEx:iNdEx+skippy]...)
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *InstallerSpecV1) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTypes
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: InstallerSpecV1: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: InstallerSpecV1: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Script", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTypes
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTypes
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTypes
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Script = string(dAtA[iNdEx:postIndex])
 			iNdEx = postIndex
 		default:
 			iNdEx = preIndex

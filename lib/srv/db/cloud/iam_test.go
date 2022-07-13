@@ -24,6 +24,7 @@ import (
 
 	"github.com/gravitational/teleport/api/types"
 	"github.com/gravitational/teleport/lib/auth"
+	clients "github.com/gravitational/teleport/lib/cloud"
 	awslib "github.com/gravitational/teleport/lib/cloud/aws"
 	"github.com/gravitational/teleport/lib/defaults"
 	"github.com/gravitational/teleport/lib/services"
@@ -128,7 +129,7 @@ func TestAWSIAM(t *testing.T) {
 	}
 	configurator, err := NewIAM(ctx, IAMConfig{
 		AccessPoint: &mockAccessPoint{},
-		Clients: &common.TestCloudClients{
+		Clients: &clients.TestCloudClients{
 			RDS:      rdsClient,
 			Redshift: redshiftClient,
 			STS:      stsClient,
@@ -218,8 +219,15 @@ func TestAWSIAMNoPermissions(t *testing.T) {
 	// Make configurator.
 	configurator, err := NewIAM(ctx, IAMConfig{
 		AccessPoint: &mockAccessPoint{},
-		Clients:     &common.TestCloudClients{}, // placeholder,
+		Clients:     &clients.TestCloudClients{}, // placeholder,
 		HostID:      "host-id",
+		Clients: &clients.TestCloudClients{
+			STS:      stsClient,
+			RDS:      rdsClient,
+			Redshift: redshiftClient,
+			IAM:      iamClient,
+		},
+		HostID: "host-id",
 	})
 	require.NoError(t, err)
 
@@ -329,7 +337,7 @@ func TestAWSIAMDeleteOldPolicy(t *testing.T) {
 	configurator, err := NewIAM(ctx, IAMConfig{
 		Clock:       fakeClock,
 		AccessPoint: &mockAccessPoint{},
-		Clients: &common.TestCloudClients{
+		Clients: &clients.TestCloudClients{
 			STS: stsClient,
 			IAM: iamClient,
 		},

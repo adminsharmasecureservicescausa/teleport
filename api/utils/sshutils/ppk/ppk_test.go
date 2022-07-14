@@ -20,6 +20,7 @@ package ppk_test
 import (
 	"testing"
 
+	"github.com/gravitational/teleport/api/utils/keys"
 	"github.com/gravitational/teleport/api/utils/sshutils/ppk"
 	"github.com/stretchr/testify/require"
 )
@@ -345,11 +346,13 @@ qalC9sysLQ1QI8A8GHNoNPjqMi7SWvzSgYN9TDRjS5GRlH13EALzP7AhWJWDoLYU
 
 	for _, tc := range tests {
 		t.Run(tc.desc, func(t *testing.T) {
+			priv, err := keys.ParseRSAPrivateKey(tc.priv)
+			require.NoError(t, err)
 			if tc.wantErr {
-				_, err := ppk.ConvertToPPK(tc.priv, tc.pub)
+				_, err = ppk.ConvertToPPK(priv.PrivateKey, tc.pub)
 				require.Error(t, err)
 			} else {
-				output, err := ppk.ConvertToPPK(tc.priv, tc.pub)
+				output, err := ppk.ConvertToPPK(priv.PrivateKey, tc.pub)
 				require.NoError(t, err)
 				require.Equal(t, output, tc.output)
 			}

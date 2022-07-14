@@ -35,6 +35,7 @@ import (
 	"github.com/gravitational/teleport"
 	"github.com/gravitational/teleport/api/types"
 	"github.com/gravitational/teleport/api/utils/keypaths"
+	"github.com/gravitational/teleport/api/utils/keys"
 	"github.com/gravitational/teleport/lib/auth"
 	"github.com/gravitational/teleport/lib/auth/testauthority"
 	"github.com/gravitational/teleport/lib/fixtures"
@@ -108,7 +109,7 @@ func TestAddKey(t *testing.T) {
 
 	// add the key to the local agent, this should write the key
 	// to disk as well as load it in the agent
-	_, err = lka.AddKey(s.key)
+	err = lka.AddKey(s.key)
 	require.NoError(t, err)
 
 	// check that the key has been written to disk
@@ -193,9 +194,9 @@ func TestLoadKey(t *testing.T) {
 
 	// load the key to the twice, this should only
 	// result in one key for this user in the agent
-	_, err = lka.LoadKey(*s.key)
+	err = lka.LoadKey(*s.key)
 	require.NoError(t, err)
-	_, err = lka.LoadKey(*s.key)
+	err = lka.LoadKey(*s.key)
 	require.NoError(t, err)
 
 	// get all the keys in the teleport and system agent
@@ -215,9 +216,7 @@ func TestLoadKey(t *testing.T) {
 	require.NoError(t, err)
 
 	// parse the pem bytes for the private key, create a signer, and extract the public key
-	sshPrivateKey, err := ssh.ParseRawPrivateKey(s.key.Priv)
-	require.NoError(t, err)
-	sshSigner, err := ssh.NewSignerFromKey(sshPrivateKey)
+	sshSigner, err := s.key.SSHSigner()
 	require.NoError(t, err)
 	sshPublicKey := sshSigner.PublicKey()
 
@@ -530,11 +529,15 @@ func (s *KeyAgentTestSuite) makeKey(username string, allowedLogins []string, ttl
 		return nil, trace.Wrap(err)
 	}
 
+	pk, err := keys.ParsePrivateKey(privateKey)
+	if err != nil {
+		return nil, trace.Wrap(err)
+	}
+
 	return &Key{
-		Priv:    privateKey,
-		Pub:     publicKey,
-		Cert:    certificate,
-		TLSCert: tlsCert,
+		PrivateKey: pk,
+		Cert:       certificate,
+		TLSCert:    tlsCert,
 		KeyIndex: KeyIndex{
 			ProxyHost:   s.hostname,
 			Username:    username,

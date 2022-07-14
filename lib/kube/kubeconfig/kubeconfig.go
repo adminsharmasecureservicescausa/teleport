@@ -23,6 +23,7 @@ import (
 	"strings"
 
 	"github.com/gravitational/teleport"
+	"github.com/gravitational/teleport/api/utils/keys"
 	"github.com/gravitational/teleport/lib/client"
 	"github.com/gravitational/teleport/lib/utils"
 
@@ -154,16 +155,21 @@ func Update(path string, v Values) error {
 		//
 		// Validate the provided credentials, to avoid partially-populated
 		// kubeconfig.
-		if len(v.Credentials.Priv) == 0 {
-			return trace.BadParameter("private key missing in provided credentials")
+
+		// TODO: Create a custom k8s Auth Provider or Exec Provider to use non-rsa
+		// private keys for kube credentials (if possible)
+		rsaKeyPEM, err := keys.GetRSAPrivateKeyPEM(v.Credentials.PrivateKey)
+		if err != nil {
+			return trace.Wrap(err)
 		}
+
 		if len(v.Credentials.TLSCert) == 0 {
 			return trace.BadParameter("TLS certificate missing in provided credentials")
 		}
 
 		config.AuthInfos[v.TeleportClusterName] = &clientcmdapi.AuthInfo{
 			ClientCertificateData: v.Credentials.TLSCert,
-			ClientKeyData:         v.Credentials.Priv,
+			ClientKeyData:         rsaKeyPEM,
 		}
 
 		setContext(config.Contexts, v.TeleportClusterName, v.TeleportClusterName, v.TeleportClusterName)

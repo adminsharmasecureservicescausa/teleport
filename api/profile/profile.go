@@ -28,6 +28,7 @@ import (
 	"strings"
 
 	"github.com/gravitational/teleport/api/utils/keypaths"
+	"github.com/gravitational/teleport/api/utils/keys"
 	"github.com/gravitational/teleport/api/utils/sshutils"
 
 	"github.com/gravitational/trace"
@@ -184,7 +185,7 @@ func (p *Profile) SSHClientConfig() (*ssh.ClientConfig, error) {
 		return nil, trace.Wrap(err)
 	}
 
-	key, err := os.ReadFile(p.UserKeyPath())
+	privateKeyData, err := os.ReadFile(p.UserKeyPath())
 	if err != nil {
 		return nil, trace.Wrap(err)
 	}
@@ -194,7 +195,17 @@ func (p *Profile) SSHClientConfig() (*ssh.ClientConfig, error) {
 		return nil, trace.Wrap(err)
 	}
 
-	ssh, err := sshutils.ProxyClientSSHConfig(cert, key, [][]byte{caCerts})
+	sshCert, err := sshutils.ParseCertificate(cert)
+	if err != nil {
+		return nil, trace.Wrap(err)
+	}
+
+	priv, err := keys.ParsePrivateKey(privateKeyData)
+	if err != nil {
+		return nil, trace.Wrap(err)
+	}
+
+	ssh, err := sshutils.ProxyClientSSHConfigWithCAs(sshCert, priv, [][]byte{caCerts})
 	if err != nil {
 		return nil, trace.Wrap(err)
 	}

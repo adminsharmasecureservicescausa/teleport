@@ -543,9 +543,9 @@ const (
 	// is updated. Used only for teleport cloud.
 	UpgradeWindowStartUpdateEvent = "upgradewindowstart.update"
 
-	// EC2DiscoveryInstallScriptEvent is emitted when a run of an
-	// install script completes on a discovered EC2 node
-	EC2DiscoveryInstallScriptEvent = "discovery.ec2.install_script"
+	// SSMRunEvent is emitted when a run of an install script
+	// completes on a discovered EC2 node
+	SSMRunEvent = "ssm.run"
 
 	// UnknownEvent is any event received that isn't recognized as any other event type.
 	UnknownEvent = apievents.UnknownEvent

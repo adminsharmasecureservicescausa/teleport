@@ -17,6 +17,7 @@ limitations under the License.
 package server
 
 import (
+	"context"
 	"errors"
 	"time"
 
@@ -29,94 +30,123 @@ import (
 	"github.com/gravitational/trace"
 )
 
-type Installation struct {
-	instances []*string
-	SSM       ssmiface.SSMAPI
-	rechecker time.Ticker
-	params    map[string][]*string
+type SSMInstaller struct {
+	instances    []*string
+	SSM          ssmiface.SSMAPI
+	recheckTimer time.Ticker
+	params       map[string][]*string
+	emitter      events.Emitter
+	ctx          context.Context
+	cancelfn     context.CancelFunc
+	region       string
+	accountID    string
 }
 
-func NewInstallation(client ssmiface.SSMAPI, instances []*ec2.Instance, params map[string]string) *Installation {
+type SSMInstallerConfig struct {
+	SSM       ssmiface.SSMAPI
+	Instances []*ec2.Instance
+	Params    map[string]string
+	Emitter   events.Emitter
+	Ctx       context.Context
+	Region    string
+	AccountID string
+}
+
+func NewSSMInstaller(cfg SSMInstallerConfig) *SSMInstaller {
 	var ids []*string
 
-	for _, inst := range instances {
+	for _, inst := range cfg.Instances {
 		ids = append(ids, inst.InstanceId)
 	}
-
 	ssmParams := make(map[string][]*string)
 
-	for key, val := range params {
+	for key, val := range cfg.Params {
 		ssmParams[key] = []*string{aws.String(val)}
 	}
 
-	return &Installation{
-		instances: ids,
-		SSM:       client,
-		rechecker: *time.NewTicker(time.Second * 30),
-		params:    ssmParams,
+	return &SSMInstaller{
+		instances:    ids,
+		SSM:          cfg.SSM,
+		recheckTimer: *time.NewTicker(time.Second * 30),
+		params:       ssmParams,
+		emitter:      cfg.Emitter,
+		ctx:          cfg.Ctx,
+		region:       cfg.Region,
+		accountID:    cfg.AccountID,
 	}
 }
 
 var ErrCommandInProgress = errors.New("command in progress")
 
-func (i *Installation) checkCommands(commandID *string) ([]*events.EC2DiscoveryScriptRun, error) {
-	var resultCmds []*events.EC2DiscoveryScriptRun
+func (i *SSMInstaller) checkCommands(commandID *string) error {
 	for _, inst := range i.instances {
 		cmdOut, err := i.SSM.GetCommandInvocation(&ssm.GetCommandInvocationInput{
 			CommandId:  commandID,
 			InstanceId: inst,
 		})
 		if err != nil {
-			return nil, trace.Wrap(err)
+			return trace.Wrap(err)
 		}
 		status := aws.StringValue(cmdOut.Status)
 		if status == ssm.CommandStatusInProgress {
-			return nil, trace.Wrap(ErrCommandInProgress)
+			return trace.Wrap(ErrCommandInProgress)
 		}
 
 		var code string
 		if status == ssm.CommandStatusFailed {
-			code = libevent.DiscoveryScriptEC2FailCode
+			code = libevent.SSMRunFailCode
 		} else {
-			code = libevent.DiscoveryScriptEC2SuccessCode
+			code = libevent.SSMRunSuccessCode
 		}
 
-		event := events.EC2DiscoveryScriptRun{
+		event := events.SSMRun{
 			Metadata: events.Metadata{
-				Type: libevent.EC2DiscoveryInstallScriptEvent,
+				Type: libevent.SSMRunEvent,
 				Code: code,
 			},
 			CommandID:  aws.StringValue(commandID),
 			InstanceID: aws.StringValue(inst),
+			AccountID:  i.accountID,
+			Region:     i.region,
 			ExitCode:   aws.Int64Value(cmdOut.ResponseCode),
 			Status:     status,
 		}
 
-		resultCmds = append(resultCmds, &event)
+		if err := i.emitter.EmitAuditEvent(i.ctx, &event); err != nil {
+			return trace.Wrap(err)
+		}
 	}
-	return resultCmds, nil
+	return nil
 }
 
-func (i *Installation) DoInstall(document string) ([]*events.EC2DiscoveryScriptRun, error) {
+func (i *SSMInstaller) Run(document string) error {
 	output, err := i.SSM.SendCommand(&ssm.SendCommandInput{
 		DocumentName: aws.String(document),
 		InstanceIds:  i.instances,
 		Parameters:   i.params,
 	})
 	if err != nil {
-		return nil, trace.Wrap(err)
+		return trace.Wrap(err)
 	}
 
 	commandID := output.Command.CommandId
 	for {
-		<-i.rechecker.C
-		result, err := i.checkCommands(commandID)
+		select {
+		case <-i.recheckTimer.C:
+		case <-i.ctx.Done():
+			return nil
+		}
+		err := i.checkCommands(commandID)
 		if err != nil {
 			if errors.Is(err, ErrCommandInProgress) {
 				continue
 			}
-			return result, err
+			return err
 		}
-		return result, nil
+		return nil
 	}
+}
+
+func (i *SSMInstaller) Stop() {
+	i.cancelfn()
 }

@@ -407,9 +407,9 @@ func ToOneOf(in AuditEvent) (*OneOf, error) {
 		out.Event = &OneOf_UpgradeWindowStartUpdate{
 			UpgradeWindowStartUpdate: e,
 		}
-	case *EC2DiscoveryScriptRun:
-		out.Event = &OneOf_EC2DiscoveryScriptRun{
-			EC2DiscoveryScriptRun: e,
+	case *SSMRun:
+		out.Event = &OneOf_SSMRun{
+			SSMRun: e,
 		}
 	case *Unknown:
 		out.Event = &OneOf_Unknown{

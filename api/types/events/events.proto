@@ -2075,7 +2075,7 @@ message OneOf {
         events.SFTP SFTP = 91;
         events.UpgradeWindowStartUpdate UpgradeWindowStartUpdate = 92;
         events.AppSessionEnd AppSessionEnd = 93;
-        events.EC2DiscoveryScriptRun EC2DiscoveryScriptRun = 94;
+        events.SSMRun SSMRun = 94;
     }
 }
 
@@ -2556,7 +2556,8 @@ message UpgradeWindowStartUpdate {
         [ (gogoproto.nullable) = false, (gogoproto.embed) = true, (gogoproto.jsontag) = "" ];
 }
 
-message EC2DiscoveryScriptRun {
+// SSMRun is emitted after an SSM document completes execution.
+message SSMRun {
     // Metadata is a common event metadata.
     Metadata Metadata = 1
         [ (gogoproto.nullable) = false, (gogoproto.embed) = true, (gogoproto.jsontag) = "" ];
@@ -2572,4 +2573,10 @@ message EC2DiscoveryScriptRun {
 
     // Status represents the success or failure status of a script run.
     string Status = 5 [ (gogoproto.jsontag) = "status" ];
+
+    // AccountID is the id of the AWS account that ran the command.
+    string AccountID = 6 [ (gogoproto.jsontag) = "account_id" ];
+
+    // Region is the AWS region the command was ran in.
+    string Region = 7 [ (gogoproto.jsontag) = "region" ];
 }

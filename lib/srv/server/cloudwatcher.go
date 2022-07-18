@@ -37,6 +37,7 @@ type EC2Instances struct {
 	Region     string
 	Document   string
 	Parameters map[string]string
+	AccountID  string
 	Instances  []*ec2.Instance
 }
 
@@ -58,6 +59,9 @@ func (w *Watcher) Run() {
 			inst, err := fetcher.GetEC2Instances(w.ctx)
 			if err != nil {
 				log.WithError(err).Error("Failed to fetch EC2 instances")
+				continue
+			}
+			if inst == nil {
 				continue
 			}
 			select {
@@ -127,7 +131,7 @@ func newEC2InstanceFetcher(matcher services.AWSMatcher, region, document string,
 		Region:   region,
 		Document: document,
 		Parameters: map[string]string{
-			"token": matcher.JoinToken,
+			"token": matcher.Params.JoinToken,
 		},
 	}
 	return &fetcherConfig
@@ -135,11 +139,15 @@ func newEC2InstanceFetcher(matcher services.AWSMatcher, region, document string,
 
 func (f *ec2InstanceFetcher) GetEC2Instances(ctx context.Context) (*EC2Instances, error) {
 	var instances []*ec2.Instance
+	var accountID string
 	err := f.EC2.DescribeInstancesPagesWithContext(ctx, &ec2.DescribeInstancesInput{
 		Filters: f.Filters,
 	},
 		func(dio *ec2.DescribeInstancesOutput, b bool) bool {
 			for _, res := range dio.Reservations {
+				if accountID == "" {
+					accountID = aws.StringValue(res.OwnerId)
+				}
 				instances = append(instances, res.Instances...)
 			}
 			return true
@@ -148,7 +156,13 @@ func (f *ec2InstanceFetcher) GetEC2Instances(ctx context.Context) (*EC2Instances
 	if err != nil {
 		return nil, common.ConvertError(err)
 	}
+
+	if len(instances) == 0 {
+		return nil, nil
+	}
+
 	return &EC2Instances{
+		AccountID:  accountID,
 		Region:     f.Region,
 		Document:   f.Document,
 		Instances:  instances,

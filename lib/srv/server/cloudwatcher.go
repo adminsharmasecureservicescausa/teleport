@@ -23,14 +23,16 @@ import (
 	"github.com/aws/aws-sdk-go/aws"
 	"github.com/aws/aws-sdk-go/service/ec2"
 	"github.com/aws/aws-sdk-go/service/ec2/ec2iface"
-	"github.com/cloudflare/cfssl/log"
+	"github.com/gravitational/teleport/api/constants"
 	"github.com/gravitational/teleport/api/types"
 	"github.com/gravitational/teleport/lib/cloud"
 	"github.com/gravitational/teleport/lib/services"
 	"github.com/gravitational/teleport/lib/srv/db/common"
 	"github.com/gravitational/trace"
+	log "github.com/sirupsen/logrus"
 )
 
+// EC2Instances is
 type EC2Instances struct {
 	Region    string
 	Document  string
@@ -38,25 +40,29 @@ type EC2Instances struct {
 }
 
 type Watcher struct {
-	// Instances can be used to consume
-	Instances chan EC2Instances
+	// InstancesC can be used to consume
+	InstancesC chan EC2Instances
 
-	fetchers []*ec2InstanceFetcher
-	waitTime time.Duration
-	ctx      context.Context
-	cancel   context.CancelFunc
+	fetchers      []*ec2InstanceFetcher
+	fetchInterval time.Duration
+	ctx           context.Context
+	cancel        context.CancelFunc
 }
 
 func (w *Watcher) Run() {
-	ticker := time.NewTicker(w.waitTime)
+	ticker := time.NewTicker(w.fetchInterval)
+	defer ticker.Stop()
 	for {
 		for _, fetcher := range w.fetchers {
 			inst, err := fetcher.GetEC2Instances(w.ctx)
 			if err != nil {
-				log.Error("Failed to fetch EC2 instances: ", err)
+				log.WithError(err).Error("Failed to fetch EC2 instances")
 				continue
 			}
-			w.Instances <- *inst
+			select {
+			case w.InstancesC <- *inst:
+			case <-w.ctx.Done():
+			}
 		}
 		select {
 		case <-ticker.C:
@@ -74,11 +80,11 @@ func (w *Watcher) Stop() {
 func NewCloudServerWatcher(ctx context.Context, matchers []services.AWSMatcher, clients cloud.Clients) (*Watcher, error) {
 	cancelCtx, cancelFn := context.WithCancel(ctx)
 	watcher := Watcher{
-		fetchers:  []*ec2InstanceFetcher{},
-		ctx:       cancelCtx,
-		cancel:    cancelFn,
-		waitTime:  time.Minute,
-		Instances: make(chan EC2Instances),
+		fetchers:      []*ec2InstanceFetcher{},
+		ctx:           cancelCtx,
+		cancel:        cancelFn,
+		fetchInterval: time.Minute,
+		InstancesC:    make(chan EC2Instances),
 	}
 	for _, matcher := range matchers {
 		for _, region := range matcher.Regions {
@@ -86,11 +92,7 @@ func NewCloudServerWatcher(ctx context.Context, matchers []services.AWSMatcher, 
 			if err != nil {
 				return nil, trace.Wrap(err)
 			}
-			fetcher :=
-				newEc2InstanceFetcher(matcher, region, matcher.SSMDocument, cl, matcher.Tags)
-			if err != nil {
-				return nil, trace.Wrap(err)
-			}
+			fetcher := newEC2InstanceFetcher(matcher, region, matcher.SSM.Document, cl, matcher.Tags)
 			watcher.fetchers = append(watcher.fetchers, fetcher)
 		}
 	}
@@ -104,13 +106,13 @@ type ec2InstanceFetcher struct {
 	Document string
 }
 
-func newEc2InstanceFetcher(matcher services.AWSMatcher, region, document string,
+func newEC2InstanceFetcher(matcher services.AWSMatcher, region, document string,
 	ec2Client ec2iface.EC2API, labels types.Labels) *ec2InstanceFetcher {
 	tagFilters := make([]*ec2.Filter, 0, len(labels)+1)
-	tagFilters = append(tagFilters, &ec2.Filter{
-		Name:   aws.String("instance-state-name"),
+	tagFilters[0] = &ec2.Filter{
+		Name:   aws.String(constants.AWSInstanceStateName),
 		Values: aws.StringSlice([]string{ec2.InstanceStateNameRunning}),
-	})
+	}
 	for key, val := range labels {
 		tagFilters = append(tagFilters, &ec2.Filter{
 			Name:   aws.String("tag:" + key),
@@ -141,7 +143,6 @@ func (f *ec2InstanceFetcher) GetEC2Instances(ctx context.Context) (*EC2Instances
 	if err != nil {
 		return nil, common.ConvertError(err)
 	}
-
 	return &EC2Instances{
 		Region:    f.Region,
 		Document:  f.Document,

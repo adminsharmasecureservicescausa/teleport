@@ -223,8 +223,8 @@ type Server struct {
 	cloudWatcher *server.Watcher
 	// awsMatchers are used to match EC2 instances
 	awsMatchers []services.AWSMatcher
-	// cloudClients are clients used for fetching cloud resources
-	cloudClients common.CloudClients
+	// clients is used to retrieve clients used for AWS EC2 discovery
+	clients cloud.Clients
 
 	// tracerProvider is used to create tracers capable
 	// of starting spans.
@@ -689,6 +689,13 @@ func SetTracerProvider(provider oteltrace.TracerProvider) ServerOption {
 	}
 }
 
+func SetCloudClients(clients cloud.Clients) ServerOption {
+	return func(s *Server) error {
+		s.clients = clients
+		return nil
+	}
+}
+
 // New returns an unstarted server
 func New(addr utils.NetAddr,
 	hostname string,
@@ -811,8 +818,11 @@ func New(addr utils.NetAddr,
 	}
 
 	if len(s.awsMatchers) != 0 {
-		s.cloudClients = cloud.NewCloudClients()
-		s.cloudWatcher, err = server.NewCloudServerWatcher(s.ctx, s.awsMatchers, s.cloudClients)
+		if s.clients == nil {
+			s.clients = cloud.NewClients()
+		}
+
+		s.cloudWatcher, err = server.NewCloudServerWatcher(s.ctx, s.awsMatchers, s.clients)
 		if err != nil {
 			return nil, trace.Wrap(err)
 		}

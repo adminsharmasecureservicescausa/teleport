@@ -80,8 +80,8 @@ type Clients interface {
 	io.Closer
 }
 
-// NewCloudClients returns a new instance of cloud clients retriever.
-func NewCloudClients() Clients {
+// NewClients returns a new instance of cloud clients retriever.
+func NewClients() Clients {
 	return &cloudClients{
 		awsSessions: make(map[string]*awssession.Session),
 	}

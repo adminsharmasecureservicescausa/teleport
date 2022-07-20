@@ -42,7 +42,7 @@ type WatcherConfig struct {
 // CheckAndSetDefaults validates the config.
 func (c *WatcherConfig) CheckAndSetDefaults() error {
 	if c.Clients == nil {
-		c.Clients = cloud.NewCloudClients()
+		c.Clients = cloud.NewClients()
 	}
 	if c.Interval == 0 {
 		c.Interval = 5 * time.Minute

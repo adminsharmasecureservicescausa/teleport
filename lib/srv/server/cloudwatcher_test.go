@@ -128,12 +128,12 @@ func TestEC2Watcher(t *testing.T) {
 
 	go watcher.Run()
 
-	result := <-watcher.Instances
+	result := <-watcher.InstancesC
 	require.Equal(t, EC2Instances{
 		Region:    "us-west-2",
 		Instances: []*ec2.Instance{&present},
 	}, result)
-	result = <-watcher.Instances
+	result = <-watcher.InstancesC
 	require.Equal(t, EC2Instances{
 		Region:    "us-west-2",
 		Instances: []*ec2.Instance{&presentOther},

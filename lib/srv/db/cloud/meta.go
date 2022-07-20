@@ -48,7 +48,7 @@ type MetadataConfig struct {
 // Check validates the metadata service config.
 func (c *MetadataConfig) Check() error {
 	if c.Clients == nil {
-		c.Clients = cloud.NewCloudClients()
+		c.Clients = cloud.NewClients()
 	}
 	return nil
 }

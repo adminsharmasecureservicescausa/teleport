@@ -38,7 +38,7 @@ func TestRegisterEngine(t *testing.T) {
 		Auth:         &testAuth{},
 		Audit:        &testAudit{},
 		AuthClient:   &auth.Client{},
-		CloudClients: cloud.NewCloudClients(),
+		CloudClients: cloud.NewClients(),
 	}
 
 	// No engine is registered initially.

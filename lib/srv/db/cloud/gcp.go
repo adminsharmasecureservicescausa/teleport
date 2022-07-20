@@ -40,9 +40,9 @@ func GetGCPRequireSSL(ctx context.Context, sessionCtx *common.Session, gcpClient
 Make sure Teleport db service has "Cloud SQL Admin" GCP IAM role,
 or "cloudsql.instances.get" IAM permission.`, err)
 		}
-		return false, trace.Wrap(err, "Failed to get Cloud SQL instance information for %q.", cloud.GCPServerName(sessionCtx.Database))
+		return false, trace.Wrap(err, "Failed to get Cloud SQL instance information for %q.", sessionCtx.Database.GetGCP().GetServerName())
 	} else if dbi.Settings == nil || dbi.Settings.IpConfiguration == nil {
-		return false, trace.BadParameter("Failed to find Cloud SQL settings for %q. GCP returned %+v.", cloud.GCPServerName(sessionCtx.Database), dbi)
+		return false, trace.BadParameter("Failed to find Cloud SQL settings for %q. GCP returned %+v.", sessionCtx.Database.GetGCP().GetServerName(), dbi)
 	}
 	return dbi.Settings.IpConfiguration.RequireSsl, nil
 }
@@ -62,7 +62,7 @@ func AppendGCPClientCert(ctx context.Context, sessionCtx *common.Session, gcpCli
 Make sure Teleport db service has "Cloud SQL Admin" GCP IAM role,
 or "cloudsql.sslCerts.createEphemeral" IAM permission.`, err)
 		}
-		return trace.Wrap(err, "Failed to generate GCP ephemeral client certificate for %q.", cloud.GCPServerName(sessionCtx.Database))
+		return trace.Wrap(err, "Failed to generate GCP ephemeral client certificate for %q.", sessionCtx.Database.GetGCP().GetServerName())
 	}
 	tlsConfig.Certificates = []tls.Certificate{*cert}
 	return nil

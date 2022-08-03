@@ -22,13 +22,11 @@ import (
 	"compress/gzip"
 	"context"
 	"encoding/base64"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"html/template"
 	"io"
-	"math/rand"
 	"net"
 	"net/http"
 	"net/url"
@@ -104,7 +102,6 @@ type Handler struct {
 	auth                    *sessionCache
 	sessionStreamPollPeriod time.Duration
 	clock                   clockwork.Clock
-	desktopTokens           map[string]struct{}
 
 	// sshPort specifies the SSH proxy port extracted
 	// from configuration
@@ -239,7 +236,6 @@ func NewHandler(cfg Config, opts ...HandlerOption) (*APIHandler, error) {
 		log:             newPackageLogger(),
 		clock:           clockwork.NewRealClock(),
 		ClusterFeatures: cfg.ClusterFeatures,
-		desktopTokens:   make(map[string]struct{}),
 	}
 
 	// for properly handling url-encoded parameter values.
@@ -453,7 +449,7 @@ func NewHandler(cfg Config, opts ...HandlerOption) (*APIHandler, error) {
 	h.GET("/webapi/sites/:site/desktops", h.WithClusterAuth(h.clusterDesktopsGet))
 	h.GET("/webapi/sites/:site/desktops/:desktopName", h.WithClusterAuth(h.getDesktopHandle))
 	// GET /webapi/sites/:site/desktops/:desktopName/connect?access_token=<bearer_token>&username=<username>&width=<width>&height=<height>
-	h.GET("/webapi/sites/:site/desktops/:desktopName/:ott/connect", h.WithClusterAuth(h.desktopConnectHandle))
+	h.GET("/webapi/sites/:site/desktops/:desktopName/connect", h.WithClusterAuth(h.desktopConnectHandle))
 	// GET /webapi/sites/:site/desktopplayback/:sid?access_token=<bearer_token>
 	h.GET("/webapi/sites/:site/desktopplayback/:sid", h.WithAuth(h.desktopPlaybackHandle))
 
@@ -2266,7 +2262,7 @@ func toFieldsSlice(rawEvents []apievents.AuditEvent) ([]events.EventFields, erro
 //
 // Response body:
 //
-// {"active": bool, "ott": string}
+// {"active": bool}
 func (h *Handler) desktopIsActive(w http.ResponseWriter, r *http.Request, p httprouter.Params, ctx *SessionContext, site reversetunnel.RemoteSite) (interface{}, error) {
 	desktopName := p.ByName("desktop")
 	trackers, err := h.auth.proxyClient.GetActiveSessionTrackers(r.Context())
@@ -2274,30 +2270,25 @@ func (h *Handler) desktopIsActive(w http.ResponseWriter, r *http.Request, p http
 		return nil, trace.Wrap(err)
 	}
 
-	rawToken := make([]byte, 8)
-	_, err = rand.Read(rawToken)
-	if err != nil {
-		return nil, trace.Wrap(err)
-	}
+	//checker, err := ctx.GetUserAccessChecker()
+	//if err != nil {
+	//	return nil, trace.Wrap(err)
+	//}
 
-	token := hex.EncodeToString(rawToken)
-	h.Mutex.Lock()
-	h.desktopTokens[token] = struct{}{}
-	h.Mutex.Unlock()
+	//roles := checker.Roles()
 
 	// TODO(joel): return false if the user doesn't have access to the desktop
 	for _, tracker := range trackers {
 		if tracker.GetSessionKind() == types.WindowsDesktopSessionKind && tracker.GetState() == types.SessionState_SessionStateRunning && tracker.GetDesktopName() == desktopName {
-			return desktopIsActive{true, token}, nil
+			return desktopIsActive{true}, nil
 		}
 	}
 
-	return desktopIsActive{false, token}, nil
+	return desktopIsActive{false}, nil
 }
 
 type desktopIsActive struct {
-	Active bool   `json:"active"`
-	Token  string `json:"ott"`
+	Active bool `json:"active"`
 }
 
 // clusterSearchEvents returns all audit log events matching the provided criteria

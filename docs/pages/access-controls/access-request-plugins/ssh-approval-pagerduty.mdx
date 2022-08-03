@@ -1,7 +1,6 @@
 ---
 title: Access Requests with PagerDuty
 description: How to set up Teleport's PagerDuty plugin for privilege elevation approvals.
-videoBanner: RzTB4Lsm09M
 ---
 
 Teleport's PagerDuty integration allows you to treat Teleport Access Requests as
@@ -12,8 +11,6 @@ an attack vector for your infrastructure.
 
 This guide will explain how to set up Teleport's Access Request plugin for
 PagerDuty.
-
-{/* TODO: Is this the same video as the banner above?*/}
 
 <video controls>
   <source
@@ -58,6 +55,14 @@ Teleport Cloud tenant and PagerDuty.
 
 Before you set up the PagerDuty plugin, you will need to enable Role Access
 Requests in your Teleport cluster.
+
+{/* TODO: Figure out how to add instructions to include an `annotations` field
+for `pagerduty_notify_service`. Also consider configuring and demonstrating
+auto-approval from the very beginning of the guide, since slapping it to the end
+would be pretty complicated. Maybe demonstrate one access request that's auto
+approved and one that isn't? The easiest way to handle this might to remove the
+creation instructions from `editor-request-rbac` so we can add a separate code
+snippet to edit the roles to include annotations. */}
 
 (!/docs/pages/includes/plugins/editor-request-rbac.mdx!)
 

@@ -175,6 +175,8 @@ func (p *ProvisionTokenV2) CheckAndSetDefaults() error {
 			}
 		}
 	case JoinMethodOIDCGCP:
+		// TODO: Validate allow rules to ensure that their rules are secure as
+		// per the RFC.
 	default:
 		return trace.BadParameter("unknown join method %q", p.Spec.JoinMethod)
 	}

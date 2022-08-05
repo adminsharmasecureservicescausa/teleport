@@ -16,7 +16,7 @@ type gcpIDToken struct {
 	Google struct {
 		ComputeEngine struct {
 			ProjectID     string `json:"project_id"`
-			ProjectNumber string `json:"project_number"`
+			ProjectNumber int    `json:"project_number"`
 			InstanceID    string `json:"instance_id"`
 			InstanceName  string `json:"instance_name"`
 		} `json:"compute_engine"`

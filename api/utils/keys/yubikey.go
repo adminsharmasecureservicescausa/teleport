@@ -15,11 +15,13 @@ package keys
 
 import (
 	"bytes"
+	"context"
 	"crypto"
 	"crypto/tls"
 	"encoding/pem"
 	"fmt"
 	"io"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -71,6 +73,8 @@ func GenerateYubikeyPrivateKey(serialNumber string, slot piv.Slot, pinPolicy piv
 		yubikeySlot: y,
 		pub:         pub,
 		sshPub:      sshPub,
+		pinPolicy:   pinPolicy,
+		touchPolicy: touchPolicy,
 	}, nil
 }
 
@@ -93,6 +97,16 @@ func GetYubikeyPrivateKey(serialNumber string, slot piv.Slot) (*YubikeyPrivateKe
 		return nil, trace.Wrap(err)
 	}
 
+	attestationCert, err := yk.AttestationCertificate()
+	if err != nil {
+		return nil, trace.Wrap(err)
+	}
+
+	attestation, err := piv.Verify(attestationCert, slotCert)
+	if err != nil {
+		return nil, trace.Wrap(err)
+	}
+
 	sshPub, err := ssh.NewPublicKey(slotCert.PublicKey)
 	if err != nil {
 		return nil, trace.Wrap(err)
@@ -103,6 +117,8 @@ func GetYubikeyPrivateKey(serialNumber string, slot piv.Slot) (*YubikeyPrivateKe
 		pivSlot:     y.slot,
 		pub:         slotCert.PublicKey,
 		sshPub:      sshPub,
+		pinPolicy:   attestation.PINPolicy,
+		touchPolicy: attestation.TouchPolicy,
 	}, nil
 }
 
@@ -124,9 +140,11 @@ func ParseYubikeyPrivateKey(priv []byte) (*YubikeyPrivateKey, error) {
 
 type YubikeyPrivateKey struct {
 	*yubikeySlot
-	pivSlot piv.Slot
-	pub     crypto.PublicKey
-	sshPub  ssh.PublicKey
+	pivSlot     piv.Slot
+	pub         crypto.PublicKey
+	sshPub      ssh.PublicKey
+	pinPolicy   piv.PINPolicy
+	touchPolicy piv.TouchPolicy
 }
 
 // Public returns the public key corresponding to this private key.
@@ -147,6 +165,23 @@ func (y *YubikeyPrivateKey) Sign(rand io.Reader, digest []byte, opts crypto.Sign
 	privateKey, err := yk.PrivateKey(y.pivSlot, y.pub, auth)
 	if err != nil {
 		return nil, trace.Wrap(err)
+	}
+
+	switch y.touchPolicy {
+	case piv.TouchPolicyAlways:
+		fmt.Fprintln(os.Stderr, "Touch your PIV device")
+	case piv.TouchPolicyCached:
+		// Wait a split second before prompting the user for touch. If the user's touch
+		// is cached, then the Sign will complete before we prompt the user.
+		ctx, cancel := context.WithTimeout(context.Background(), time.Millisecond*100)
+		defer cancel()
+
+		go func() {
+			<-ctx.Done()
+			if ctx.Err() == context.DeadlineExceeded {
+				fmt.Fprintln(os.Stderr, "Touch your PIV device")
+			}
+		}()
 	}
 
 	return privateKey.(crypto.Signer).Sign(rand, digest, opts)
@@ -285,6 +320,7 @@ func getSerialNumber(card string) (string, error) {
 }
 
 func openYubikeyPIV(card string) (yk *piv.YubiKey, err error) {
+	fmt.Println("opening yubikey")
 	// TODO use proper retry logic
 	isRetryError := func(err error) bool {
 		retryError := "connecting to smart card: the smart card cannot be accessed because of other connections outstanding"
@@ -295,6 +331,7 @@ func openYubikeyPIV(card string) (yk *piv.YubiKey, err error) {
 	for i := 0; i < maxRetries; i++ {
 		yk, err = piv.Open(card)
 		if err == nil {
+			fmt.Println("success")
 			return yk, nil
 		}
 
@@ -302,7 +339,8 @@ func openYubikeyPIV(card string) (yk *piv.YubiKey, err error) {
 			return nil, trace.Wrap(err)
 		}
 
-		time.Sleep(time.Millisecond * 100)
+		fmt.Println("retrying")
+		time.Sleep(time.Millisecond * 10)
 	}
 
 	return nil, trace.Wrap(err)

@@ -159,21 +159,19 @@ func Update(path string, v Values) error {
 		// TODO: Create a custom k8s Auth Provider or Exec Provider to use non-rsa
 		// private keys for kube credentials (if possible)
 		rsaKeyPEM, err := keys.GetRSAPrivateKeyPEM(v.Credentials.PrivateKey)
-		if err != nil {
-			return trace.Wrap(err)
-		}
+		if err == nil {
+			if len(v.Credentials.TLSCert) == 0 {
+				return trace.BadParameter("TLS certificate missing in provided credentials")
+			}
 
-		if len(v.Credentials.TLSCert) == 0 {
-			return trace.BadParameter("TLS certificate missing in provided credentials")
-		}
+			config.AuthInfos[v.TeleportClusterName] = &clientcmdapi.AuthInfo{
+				ClientCertificateData: v.Credentials.TLSCert,
+				ClientKeyData:         rsaKeyPEM,
+			}
 
-		config.AuthInfos[v.TeleportClusterName] = &clientcmdapi.AuthInfo{
-			ClientCertificateData: v.Credentials.TLSCert,
-			ClientKeyData:         rsaKeyPEM,
+			setContext(config.Contexts, v.TeleportClusterName, v.TeleportClusterName, v.TeleportClusterName)
+			config.CurrentContext = v.TeleportClusterName
 		}
-
-		setContext(config.Contexts, v.TeleportClusterName, v.TeleportClusterName, v.TeleportClusterName)
-		config.CurrentContext = v.TeleportClusterName
 	}
 
 	return Save(path, *config)

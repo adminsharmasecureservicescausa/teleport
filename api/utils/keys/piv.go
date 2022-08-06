@@ -21,9 +21,12 @@ import (
 )
 
 const (
+	// PIVCardTypeYubikey is the PIV card type assigned to yubikeys.
 	PIVCardTypeYubikey = "yubikey"
 )
 
+// GeneratePIVPrivateKey generates a new PrivateKey on the given slot of
+// the card identified by cardType and uniqueCardID.
 func GeneratePIVPrivateKey(cardType, uniqueCardID string, slot piv.Slot, pinPolicy piv.PINPolicy, touchPolicy piv.TouchPolicy) (PrivateKey, error) {
 	switch cardType {
 	case PIVCardTypeYubikey:
@@ -33,6 +36,8 @@ func GeneratePIVPrivateKey(cardType, uniqueCardID string, slot piv.Slot, pinPoli
 	}
 }
 
+// GetPIVPrivateKey gets an existing PrivateKey on the given slot of
+// the card identified by cardType and uniqueCardID.
 func GetPIVPrivateKey(cardType, uniqueCardID string, slot piv.Slot) (PrivateKey, error) {
 	switch cardType {
 	case PIVCardTypeYubikey:
@@ -42,6 +47,7 @@ func GetPIVPrivateKey(cardType, uniqueCardID string, slot piv.Slot) (PrivateKey,
 	}
 }
 
+// ParsePIVSlot parses a piv.Slot from slotName, like "9a".
 func ParsePIVSlot(slotName string) (piv.Slot, error) {
 	key, err := strconv.ParseUint(slotName, 16, 32)
 	if err != nil {
@@ -67,18 +73,21 @@ func ParsePIVSlot(slotName string) (piv.Slot, error) {
 }
 
 const (
-	PIVPolicyNever  = "never"
-	PIVPolicyOnce   = "once"
+	// PIVPolicyNever will never enforce the PIV policy.
+	PIVPolicyNever = "never"
+	// PIVPolicyOnce wwill enforce the PIV policy once per connection.
+	PIVPolicyOnce = "once"
+	// PIVPolicyCached will enforce the PIV policy and cache it for 15 seconds.
 	PIVPolicyCached = "cached"
+	// PIVPolicyAlways will always enforce the PIV policy.
 	PIVPolicyAlways = "always"
 )
 
-var (
-	PIVPINPolicyOptions   = []string{PIVPolicyNever, PIVPolicyOnce, PIVPolicyAlways}
-	PIVTouchPolicyOptions = []string{PIVPolicyNever, PIVPolicyCached, PIVPolicyAlways}
-)
+// PIVPINPolicyOptions is the set of PIN Policy options available.
+var PIVPINPolicyOptions = []string{PIVPolicyNever, PIVPolicyOnce, PIVPolicyAlways}
 
-func ParsePIVPinPolicy(policy string) (piv.PINPolicy, error) {
+// ParsePIVPINPolicy parse a piv.PINPolicy from a string.
+func ParsePIVPINPolicy(policy string) (piv.PINPolicy, error) {
 	switch policy {
 	case PIVPolicyNever:
 		return piv.PINPolicyNever, nil
@@ -91,6 +100,10 @@ func ParsePIVPinPolicy(policy string) (piv.PINPolicy, error) {
 	}
 }
 
+// PIVTouchPolicyOptions is the set of touch Policy options available.
+var PIVTouchPolicyOptions = []string{PIVPolicyNever, PIVPolicyCached, PIVPolicyAlways}
+
+// ParsePIVTouchPolicy parse a piv.TouchPolicy from a string.
 func ParsePIVTouchPolicy(policy string) (piv.TouchPolicy, error) {
 	switch policy {
 	case PIVPolicyNever:

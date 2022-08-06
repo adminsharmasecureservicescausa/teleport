@@ -28,7 +28,8 @@ import (
 )
 
 const (
-	rsaPrivateKeyType = "RSA PRIVATE KEY"
+	rsaPrivateKeyType        = "RSA PRIVATE KEY"
+	pivYubikeyPrivateKeyType = "PIV YUBIKEY PRIVATE KEY"
 )
 
 // PrivateKey implements crypto.PrivateKey and crypto.Signer, with additional helper methods
@@ -65,6 +66,8 @@ func ParsePrivateKey(privateKeyData []byte) (PrivateKey, error) {
 	switch block.Type {
 	case rsaPrivateKeyType:
 		return ParseRSAPrivateKey(block.Bytes)
+	case pivYubikeyPrivateKeyType:
+		return ParseYubikeyPrivateKey(block.Bytes)
 	default:
 		return nil, trace.BadParameter("unexpected private key PEM type %q", block.Type)
 	}

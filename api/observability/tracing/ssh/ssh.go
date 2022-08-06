@@ -21,16 +21,15 @@ import (
 	"net"
 	"time"
 
-	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/propagation"
-	semconv "go.opentelemetry.io/otel/semconv/v1.10.0"
-	oteltrace "go.opentelemetry.io/otel/trace"
-
 	"github.com/gravitational/teleport/api/observability/tracing"
 	"github.com/gravitational/teleport/api/utils/sshutils"
 
 	"github.com/gravitational/trace"
 	log "github.com/sirupsen/logrus"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/propagation"
+	semconv "go.opentelemetry.io/otel/semconv/v1.10.0"
+	oteltrace "go.opentelemetry.io/otel/trace"
 	"golang.org/x/crypto/ssh"
 )
 
@@ -110,6 +109,22 @@ func Dial(ctx context.Context, network, addr string, config *ssh.ClientConfig, o
 	return NewClient(c, chans, reqs), nil
 }
 
+func tracedHostKeyCallback(ctx context.Context, cb ssh.HostKeyCallback) ssh.HostKeyCallback {
+	return func(hostname string, remote net.Addr, key ssh.PublicKey) error {
+		span := oteltrace.SpanFromContext(ctx)
+		span.AddEvent("started HostKeyCallback")
+		defer func() {
+			span.AddEvent("completed HostKeyCallback")
+		}()
+
+		if cb == nil {
+			return nil
+		}
+
+		return cb(hostname, remote, key)
+	}
+}
+
 // NewClientConn creates a new SSH client connection that is passed tracing context so that spans may be correlated
 // properly over the ssh connection.
 func NewClientConn(ctx context.Context, conn net.Conn, addr string, config *ssh.ClientConfig, opts ...tracing.Option) (ssh.Conn, <-chan ssh.NewChannel, <-chan *ssh.Request, error) {
@@ -144,6 +159,8 @@ func NewClientConn(ctx context.Context, conn net.Conn, addr string, config *ssh.
 			}
 		}
 	}
+
+	config.HostKeyCallback = tracedHostKeyCallback(ctx, config.HostKeyCallback)
 
 	c, chans, reqs, err := ssh.NewClientConn(conn, addr, config)
 	if err != nil {

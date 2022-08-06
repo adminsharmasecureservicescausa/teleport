@@ -22,10 +22,12 @@ import (
 	"encoding/base64"
 	"net"
 	"net/http"
+	"net/http/httptrace"
 	"net/url"
 
 	"github.com/gravitational/trace"
 	log "github.com/sirupsen/logrus"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace"
 )
 
 // DialProxy creates a connection to a server via an HTTP Proxy.
@@ -38,7 +40,7 @@ func DialProxyWithDialer(ctx context.Context, proxyURL *url.URL, addr string, di
 	if proxyURL == nil {
 		return nil, trace.BadParameter("missing proxy url")
 	}
-	conn, err := dialer.DialContext(ctx, "tcp", proxyURL.Host)
+	conn, err := dialer.DialContext(httptrace.WithClientTrace(ctx, otelhttptrace.NewClientTrace(ctx, otelhttptrace.WithoutSubSpans())), "tcp", proxyURL.Host)
 	if err != nil {
 		log.Warnf("Unable to dial to proxy: %v: %v.", proxyURL.Host, err)
 		return nil, trace.ConvertSystemError(err)

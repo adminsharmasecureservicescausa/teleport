@@ -6,11 +6,15 @@ description: How to set up Teleport's PagerDuty plugin for privilege elevation a
 {/* TODO: Rephrase the intro according to how the plugin works with incidents
 etc., including auto-approval. It's a bit different from other plugins!*/}
 
-Teleport's PagerDuty integration allows you to treat Teleport Access Requests as
+With Teleport's PagerDuty integration, engineers can access the infrastructure
+they need to resolve incidents quickly—without longstanding admin permissions
+that can become an attack vector for your infrastructure.
+
+Teleport's PagerDuty integration allows you to treat Teleport Role Access Requests as
 PagerDuty incidents, notify the appropriate team, and approve or deny the
-requests via PagerDuty. Engineers can access the infrastructure they need to
-resolve incidents quickly—without longstanding admin permissions that can become
-an attack vector for your infrastructure.
+requests via PagerDuty. You can also configure the plugin to approve Role Access
+Requests automatically if the user making the request is on the on-call team for
+a service affected by an incident.
 
 This guide will explain how to set up Teleport's Access Request plugin for
 PagerDuty.
@@ -61,23 +65,41 @@ Teleport Cloud tenant and PagerDuty.
 ## Step 1/8. Define RBAC resources
 
 Before you set up the PagerDuty plugin, you will need to enable Role Access
-Requests in your Teleport cluster.
-
-For the purpose of this guide, we will define an `editor-requester` role, which
-can request the built-in `editor` role, and an `editor-reviewer` role that can
-review requests for the `editor` role. 
+Requests in your Teleport cluster. We will show you how to define `user` and
+`role` resources in order to configure the plugin.
 
 ### Choose annotations
 
-{/* TODO: Describe how the plugin handles notify_service */}
+The Teleport PagerDuty plugin works by receiving Access Request events from the
+Teleport Auth Service. The Teleport Auth Service *annotates* these events with
+metadata, {/* TODO: double-check that it's the Auth Service that does the
+annotating*/} and the PagerDuty plugin reads the metadata to determine how to
+respond to a new Access Request event. The PagerDuty plugin can:
 
-{/* TODO: Describe how the plugin handles pagerduty_services */}
+- Create an incident in order to notify teams of a new Access Request (and
+  resolve these incidents when the Access Request is resolved).
+- Determine if the Access Request is related to a service that is also
+  associated with an incident and, if the user making the request is on call,
+  approve the request automatically. 
 
-{/* TODO: Describe how the plugin handles the where field */}
+We will show you how to set up the annotations used by the PagerDuty plugin
+by configuring your cluster RBAC. This will include:
 
-### Define resources
+- A role called `editor-requester`, which can request the built-in `editor`
+  role. We will configure this role to open a PagerDuty incident whenever a
+  user requests it.
+- A role called `access-requester`, which can request the built-in `access`
+  role. We will configure the PagerDuty plugin to auto-approve this request
+  whenever the user making it is on the on-call team for an ongoing incident.
+- A user and role called `access-plugin` that the PagerDuty plugin will assume
+  in order to authenticate to the Teleport Auth Service. This role will have
+  permissions to approve the `pagerduty_services` service automatically.
 
-Create a file called `editor-request-rbac.yaml` with the following content:
+### `editor-requester` 
+
+Create a file called `editor-request-rbac.yaml` with the following content,
+which defines a role called `editor-reviewer` that can review requests for the
+`editor` role, plus an `editor-requester` role that can request this role.
 
 ```yaml
 kind: role
@@ -100,7 +122,13 @@ spec:
       thresholds:
         - approve: 1
           deny: 1
+      pagerduty_notify_services: ["access_requests"]
 ```
+
+Whenever a user with the `editor-requester` role requests the `editor` role, the
+PagerDuty plugin will read the `pagerduty_notify_services` annotation and notify
+PagerDuty to open an incident in the `access_requests` service until someone
+with the `editor-reviewer` role approves or denies the request. 
 
 Create the roles you defined:
 
@@ -110,7 +138,144 @@ role 'editor-reviewer' has been created
 role 'editor-requester' has been created
 ```
 
+### `access-requester` 
+
+Create a file called `access-requester.yaml` with the following content:
+
+```yaml
+kind: role
+version: v5
+metadata:
+name: access-reviewer
+spec:
+  allow:
+---
+kind: role
+version: v5
+metadata:
+  name: access-requester
+spec:
+  allow:
+    request:
+      roles: ['access']
+      thresholds:
+        - approve: 1
+          deny: 1
+      pagerduty_services: ["pagerduty_services"]
+```
+
+Users with the `access-requester` role can request the `access` role. When a
+user with the `access-requester` role requests the `access` role, the PagerDuty
+plugin will read the `pagerduty_services` annotation. If the user making the
+request is on the on-call team for this service, the plugin will approve the
+Access Request automatically.
+
+### `access-plugin` 
+
+{/* TODO: Describe how the plugin handles the where field */}
+
+Teleport's Access Request plugins authenticate to your Teleport cluster as a
+user with permissions to list, read, and update Access Requests. This way,
+plugins can retrieve Access Requests from the Teleport Auth Service, present
+them to reviewers, and modify them after a review.
+
+Define a user and role called `access-plugin` by adding the following content to
+a file called `access-plugin.yaml`:
+
+```yaml
+kind: role
+version: v5
+metadata:
+  name: access-plugin
+spec:
+  allow:
+    rules:
+      - resources: ['access_request']
+        verbs: ['list', 'read', 'update']
+      - resources: ['access_plugin_data']
+        verbs: ['update']
+    review_requests:
+      roles: ['access']
+---
+kind: user
+metadata:
+  name: access-plugin
+spec:
+  roles: ['access-plugin']
+version: v2
+```
+
+Notice that the `access-plugin` role includes an `allow.reviewew_requests.roles`
+field with `access` as a value. This allows the plugin to review requests for
+the `access` role.
+
+Create the user and role:
+
+```code
+$ tctl create -f access-plugin.yaml
+```
+
+As with all Teleport users, the Teleport Auth Service authenticates the
+`access-plugin` user by issuing short-lived TLS credentials. In this case, we
+will need to request the credentials manually by *impersonating* the
+`access-plugin` role and user.
+
+<ScopedBlock scope={["oss", "enterprise"]}>If you are using `tctl` from the Auth
+Service host, you will already have impersonation privileges.</ScopedBlock>
+
+To grant your user impersonation privileges for `access-plugin`, define a role
+called `access-plugin-impersonator` by pasting the following YAML document into
+a file called `access-plugin-impersonator.yaml`:
+
+```yaml
+kind: role
+version: v5
+metadata:
+  name: access-plugin-impersonator
+spec:
+  allow:
+    impersonate:
+      roles:
+      - access-plugin
+      users:
+      - access-plugin
+```
+
+Create the `access-plugin-impersonator` role: 
+
+```code
+$ tctl create -f access-plugin-impersonator.yaml
+```
+
+Retrieve your user definition:
+
+```code
+$ TELEPORT_USER=$(tsh status --format=json | jq -r .active.username)
+$ tctl get users/${TELEPORT_USER?} > myuser.yaml
+```
+
+Edit `myuser.yaml` to include the role you just created:
+
+```diff
+  roles:
+   - access
+   - auditor
+   - editor
++  - access-plugin-impersonator
+```
+
+Apply your changes:
+
+```code
+$ tctl create -f myuser.yaml
+```
+
+Log out of your Teleport cluster and log in again. You will now be able to
+generate signed certificates for the `access-plugin` role and user.
+
 ### Allow yourself to review requests
+
+{/* TODO: Edit for the other RBAC resourceds we describe here if needed*/}
 
 Allow yourself to review requests by users with the `editor-requester` role by
 assigning yourself the `editor-reviewer` role. First, retrieve your user
@@ -185,10 +350,6 @@ Run `./install` from `teleport-pagerduty`.
   ```
 </TabItem>
 </Tabs>
-
-## Step 3/8. Create a user and role for the plugin
-
-(!docs/pages/includes/plugins/rbac.mdx!)
 
 ## Step 4/8. Export the access plugin identity
 

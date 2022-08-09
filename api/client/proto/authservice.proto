@@ -1959,6 +1959,31 @@ message GetConnectionDiagnosticRequest {
     string Name = 1 [ (gogoproto.jsontag) = "name" ];
 }
 
+// GetPIVRequirementsRequest is a request to GetPIVRequirements.
+message GetPIVRequirementsRequest {}
+
+// GetPIVRequirementsResponse is a response to GetPIVRequirements.
+message GetPIVRequirementsResponse {
+    types.PIVRequirements PIVRequirements = 1 [ (gogoproto.jsontag) = "piv_requirements" ];
+}
+
+// AttestPIVSlotRequest is a request to AttestPIVSlot.
+message AttestPIVSlotRequest {
+    // YubikeyPIVAttestationData is data used to attest a yubikey PIV slot.
+    YubikeyPIVAttestationData YubikeyPIVAttestationData = 1
+        [ (gogoproto.jsontag) = "yubikey_attestation" ];
+}
+
+// YubikeyPIVAttestationData is data used to attest a yubikey PIV slot.
+message YubikeyPIVAttestationData {
+    // SlotCert is a certificate signed by the yubikey PIV slot's key that should chain to
+    // AttestationCert.
+    bytes SlotCert = 1 [ (gogoproto.jsontag) = "slot_cert" ];
+    // AttestationCert is a certificate unique to the yubikey which should chain to a trusted Yubico
+    // CA.
+    bytes AttestationCert = 2 [ (gogoproto.jsontag) = "attestation_cert" ];
+}
+
 // AuthService is authentication/authorization service implementation
 service AuthService {
     // InventoryControlStream is the per-instance stream used to advertise teleport instance
@@ -2541,4 +2566,9 @@ service AuthService {
     // instances to prove that they hold a given system role.
     // DELETE IN: 12.0 (deprecated in v11, but required for back-compat with v10 clients)
     rpc UnstableAssertSystemRole(UnstableSystemRoleAssertion) returns (google.protobuf.Empty);
+
+    // GetPIVRequirements gets a user's configured PIV requirements.
+    rpc GetPIVRequirements(GetPIVRequirementsRequest) returns (GetPIVRequirementsResponse);
+    // AttestPIVSlot sends attestation data to the Auth Server for verification and storage.
+    rpc AttestPIVSlot(AttestPIVSlotRequest) returns (AttestPIVSlotRequest);
 }

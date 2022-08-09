@@ -842,6 +842,9 @@ type AuthenticationConfig struct {
 	// Defaults to true if the Webauthn is configured, defaults to false
 	// otherwise.
 	Passwordless *types.BoolOption `yaml:"passwordless"`
+
+	// PIV defines cluster-wide PIV login requirements.
+	PIV *PIV `yaml:"piv,omitempty"`
 }
 
 // Parse returns a types.AuthPreference (type, second factor, U2F).
@@ -864,6 +867,14 @@ func (a *AuthenticationConfig) Parse() (types.AuthPreference, error) {
 		}
 	}
 
+	var p *types.PIVRequirements
+	if a.PIV != nil {
+		p, err = a.PIV.Parse()
+		if err != nil {
+			return nil, trace.Wrap(err)
+		}
+	}
+
 	return types.NewAuthPreferenceFromConfigFile(types.AuthPreferenceSpecV2{
 		Type:              a.Type,
 		SecondFactor:      a.SecondFactor,
@@ -874,6 +885,7 @@ func (a *AuthenticationConfig) Parse() (types.AuthPreference, error) {
 		LockingMode:       a.LockingMode,
 		AllowLocalAuth:    a.LocalAuth,
 		AllowPasswordless: a.Passwordless,
+		PIV:               p,
 	})
 }
 
@@ -960,6 +972,25 @@ func getAttestationPEM(certOrPath string) (string, error) {
 	}
 
 	return string(data), nil // OK, valid PEM file
+}
+
+type PIV struct {
+	AttestationMode string `yaml:"attestation_mode,omitempty"`
+	PINPolicy       string `yaml:"pin_policy,omitempty"`
+	TouchPolicy     string `yaml:"touch_policy,omitempty"`
+}
+
+// Parse parse PIVRequirements from PIV.
+func (p *PIV) Parse() (*types.PIVRequirements, error) {
+	pr := &types.PIVRequirements{
+		AttestationMode: p.AttestationMode,
+		PINPolicy:       p.PINPolicy,
+		TouchPolicy:     p.TouchPolicy,
+	}
+	if err := pr.CheckAndSetDefaults(); err != nil {
+		return nil, trace.Wrap(err)
+	}
+	return pr, nil
 }
 
 // SSH is 'ssh_service' section of the config file

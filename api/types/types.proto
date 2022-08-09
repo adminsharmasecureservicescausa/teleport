@@ -1159,6 +1159,9 @@ message AuthPreferenceSpecV2 {
         (gogoproto.jsontag) = "allow_passwordless,omitempty",
         (gogoproto.customtype) = "BoolOption"
     ];
+
+    // PIV defines the cluster-wide PIV requirements.
+    PIVRequirements PIV = 12 [ (gogoproto.jsontag) = "piv,omitempty" ];
 }
 
 // U2F defines settings for U2F device.
@@ -1176,6 +1179,18 @@ message U2F {
     // DELETE IN 11.0, time to sunset U2F (codingllama).
     repeated string DeviceAttestationCAs = 3
         [ (gogoproto.jsontag) = "device_attestation_cas,omitempty" ];
+}
+
+// PIVRequirements defines PIV requirements for a cluster or a specific user.
+message PIVRequirements {
+    // AttestationMode defines whether PIV attestation is optional, required, or disabled.
+    string AttestationMode = 1 [ (gogoproto.jsontag) = "attestation_mode" ];
+
+    // PINPolicy defines the least strict PIN Policy required.
+    string PINPolicy = 2 [ (gogoproto.jsontag) = "pin_policy" ];
+
+    // TouchPolicy defines the least strict touch Policy required.
+    string TouchPolicy = 3 [ (gogoproto.jsontag) = "touch_policy" ];
 }
 
 // Webauthn defines user-visible settings for server-side Web Authentication

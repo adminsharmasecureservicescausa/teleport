@@ -25,6 +25,7 @@ import (
 
 	"github.com/gogo/protobuf/jsonpb"
 	"github.com/gravitational/teleport/api/constants"
+	"github.com/gravitational/teleport/api/utils/keys"
 	"github.com/gravitational/teleport/api/utils/tlsutils"
 	"github.com/gravitational/trace"
 
@@ -109,6 +110,11 @@ type AuthPreference interface {
 	GetLockingMode() constants.LockingMode
 	// SetLockingMode sets the cluster-wide locking mode default.
 	SetLockingMode(constants.LockingMode)
+
+	// GetPIVRequirements gets the cluster-wide PIV requirements.
+	GetPIVRequirements() *PIVRequirements
+	// SetPIVRequirements sets the cluster-wide PIV requirements.
+	SetPIVRequirements(*PIVRequirements)
 
 	// String represents a human readable version of authentication settings.
 	String() string
@@ -381,6 +387,16 @@ func (c *AuthPreferenceV2) GetLockingMode() constants.LockingMode {
 // SetLockingMode sets the cluster-wide locking mode default.
 func (c *AuthPreferenceV2) SetLockingMode(mode constants.LockingMode) {
 	c.Spec.LockingMode = mode
+}
+
+// GetPIVRequirements gets the cluster-wide PIV requirements.
+func (c *AuthPreferenceV2) GetPIVRequirements() *PIVRequirements {
+	return c.Spec.PIV
+}
+
+// SetPIVRequirements sets the cluster-wide PIV requirements.
+func (c *AuthPreferenceV2) SetPIVRequirements(mode *PIVRequirements) {
+	c.Spec.PIV = mode
 }
 
 // setStaticFields sets static resource header and metadata fields.
@@ -700,4 +716,49 @@ func (d *MFADevice) MarshalJSON() ([]byte, error) {
 
 func (d *MFADevice) UnmarshalJSON(buf []byte) error {
 	return jsonpb.Unmarshal(bytes.NewReader(buf), d)
+}
+
+// CheckAndSetDefaults validates PIVRequirements and sets defaults.
+func (p *PIVRequirements) CheckAndSetDefaults() error {
+	if p.AttestationMode == "" {
+		p.AttestationMode = PIVAttestationModeOptional
+	}
+
+	if err := validatePIVAttestationMode(p.AttestationMode); err != nil {
+		return trace.Wrap(err)
+	}
+
+	if p.PINPolicy != "" {
+		if _, err := keys.ParsePIVPINPolicy(p.PINPolicy); err != nil {
+			return trace.Wrap(err)
+		}
+	}
+
+	if p.TouchPolicy != "" {
+		if _, err := keys.ParsePIVTouchPolicy(p.TouchPolicy); err != nil {
+			return trace.Wrap(err)
+		}
+	}
+	return nil
+}
+
+const (
+	// PIVAttestationModeDisabled will disable PIV attestation, so users who use PIV login
+	// will not upload an attestation to the Teleport Auth Server.
+	PIVAttestationModeDisabled = "disabled"
+	// PIVAttestationModeOptional will make PIV attestation optional, meaning users who use
+	// PIV login can upload their attestation, but the server will not enforce it.
+	PIVAttestationModeOptional = "optional"
+	// PIVAttestationModeRequired will require users to have a valid PIV attestation
+	// associated with the certificate they use in Teleport Auth Server requests.
+	PIVAttestationModeRequired = "required"
+)
+
+func validatePIVAttestationMode(mode string) error {
+	switch mode {
+	case PIVAttestationModeDisabled, PIVAttestationModeOptional, PIVAttestationModeRequired:
+		return nil
+	default:
+		return trace.BadParameter("invalid PIV attestation mode %q", mode)
+	}
 }

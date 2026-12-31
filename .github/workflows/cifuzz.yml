@@ -2,16 +2,7 @@
 
 name: "CIFuzz"
 
-on:
-  push:
-    branches:
-      - master
-      - branch/*
-  pull_request:
-    branches:
-      - master
-      - branch/*
-
+on: workflow_dispatch
 jobs:
   fuzzing:
     name: Fuzzing

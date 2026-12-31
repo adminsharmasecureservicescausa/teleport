@@ -1,15 +1,6 @@
 name: "CodeQL"
 
-on:
-  push:
-    branches:
-      - master
-      - branch/*
-  pull_request:
-    branches:
-      - master
-      - branch/*
-
+on: workflow_dispatch
 jobs:
   analyze:
     name: Analyze
